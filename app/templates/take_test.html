@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Тест · {{ test.title }}{% endblock %}
+
+{% block content %}
+
+<nav class="mb-4 text-[11px] text-slate-500">
+  <a href="{{ url_for('main.index') }}" class="hover:text-slate-700">Главная</a>
+  {% if course %}
+    <span class="mx-1">·</span>
+    <a href="{{ url_for('courses.courses') if false else url_for('courses.course_detail', slug=course.slug) }}" class="hover:text-slate-700">
+      {{ course.title }}
+    </a>
+  {% endif %}
+  <span class="mx-1">·</span>
+  <span class="text-slate-700">Тест</span>
+</nav>
+
+<section class="mb-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+  <p class="mb-1 text-[11px] uppercase tracking-wide text-slate-400">
+    {% if test.type == 'final' %}Финальный тест{% else %}Тест по модулю{% endif %}
+  </p>
+  <h1 class="mb-2 text-xl font-semibold text-slate-900">
+    {{ test.title }}
+  </h1>
+  {% if course %}
+    <p class="mb-1 text-xs text-slate-500">
+      Курс: {{ course.title }}
+    </p>
+  {% endif %}
+  {% if test.description %}
+    <p class="mb-2 text-xs text-slate-600">
+      {{ test.description }}
+    </p>
+  {% endif %}
+  <p class="text-[11px] text-slate-500">
+    Проходной балл: <span class="font-semibold">{{ test.pass_score_percent }}%</span>.
+    Ответьте на все вопросы максимально внимательно.
+  </p>
+</section>
+
+<form method="post" class="space-y-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  {% for q in questions %}
+    <article class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-100 text-xs">
+      <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+        Вопрос {{ loop.index }} / {{ questions|length }}
+      </p>
+      <p class="mb-3 text-sm font-medium text-slate-900">
+        {{ q.text }}
+      </p>
+
+      <div class="space-y-1">
+        {% for opt in q.answer_options %}
+          <label class="flex items-start gap-2 rounded-2xl border border-slate-100 bg-slate-50 px-3 py-2 hover:border-[var(--course-primary)] cursor-pointer">
+            <input
+              type="radio"
+              name="q{{ q.id }}"
+              value="{{ opt.id }}"
+              class="mt-0.5 h-3 w-3">
+            <span class="text-[12px] text-slate-700">
+              {{ opt.text }}
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    </article>
+  {% endfor %}
+
+  <div class="sticky bottom-2 mt-4 flex justify-end">
+    <button
+      type="submit"
+      class="inline-flex items-center gap-2 rounded-full bg-[var(--course-primary)] px-5 py-2 text-[11px] font-medium text-white hover:bg-indigo-600 shadow-sm">
+      ✅ Отправить ответы
+    </button>
+  </div>
+</form>
+
+{% endblock %}
